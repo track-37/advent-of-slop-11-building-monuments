@@ -50,8 +50,8 @@ export function makeMarble(): THREE.MeshStandardMaterial {
            float edge = min(fy, 1.0 - fy);
            float joint = 1.0 - smoothstep(0.0, 0.05, edge);
            // Per-block tint jitter (a block is ~2 ft tall, a few ft wide).
-           float h = hash21(vec2(ci, floor((vWPos.x + vWPos.z) * 0.6)));
-           vec3 col = diffuseColor.rgb * (0.90 + 0.12 * h);
+           float h = hash21(vec2(ci, floor((vWPos.x + vWPos.z) * 0.25)));
+           vec3 col = diffuseColor.rgb * (0.94 + 0.06 * h);
            // The 150 ft band: Casey's upper marble reads a touch cooler/whiter than Mills'.
            float above = smoothstep(uBand - 0.8, uBand + 0.8, y);
            col *= mix(vec3(0.97, 0.95, 0.90), vec3(1.02, 1.02, 1.04), above);
@@ -61,7 +61,7 @@ export function makeMarble(): THREE.MeshStandardMaterial {
            col *= 0.96 + 0.07 * fbm(vWPos.xz * 0.5 + vec2(0.0, y * 0.15));
            col *= 0.95 + 0.08 * fbm(vec2(vWPos.x * 1.4 + vWPos.z * 1.4, y * 0.10));
            // Bed joints darken.
-           col *= 1.0 - 0.30 * joint;
+           col *= 1.0 - 0.22 * joint;
            diffuseColor.rgb = col;
          }`,
       );

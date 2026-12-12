@@ -26,7 +26,7 @@ export const FACTS: Fact[] = [
       { publisher: 'Smithsonian NMAH', url: 'https://americanhistory.si.edu/explore/stories/washington-monument-view-museum' },
     ],
     part: 'lower shaft',
-    view: { pos: [45, 45, 35], target: [0, 40, 0] },
+    view: { pos: [70, 50, 55], target: [0, 40, 0] },
     transform: 'none',
   },
   {
@@ -39,7 +39,7 @@ export const FACTS: Fact[] = [
       { publisher: 'U.S. National Archives, Prologue', url: 'https://www.archives.gov/publications/prologue/2016/spring/monument' },
     ],
     part: 'lower shaft',
-    view: { pos: [30, 60, 40], target: [0, 50, 0] },
+    view: { pos: [50, 65, 60], target: [0, 50, 0] },
     transform: 'none',
   },
   {
@@ -53,7 +53,7 @@ export const FACTS: Fact[] = [
       { publisher: 'JOM (TMS)', url: 'https://www.tms.org/pubs/journals/JOM/9511/Binczewski-9511.html' },
     ],
     part: 'apex',
-    view: { pos: [18, 170, 18], target: [0, 167, 0] },
+    view: { pos: [26, 172, 26], target: [0, 167, 0] },
     transform: 'glint',
   },
   {
@@ -66,7 +66,7 @@ export const FACTS: Fact[] = [
       { publisher: 'U.S. National Archives, Prologue', url: 'https://www.archives.gov/publications/prologue/2016/spring/monument' },
     ],
     part: 'foundation',
-    view: { pos: [26, 6, 18], target: [0, 3, 0] },
+    view: { pos: [34, 8, 24], target: [0, 3, 0] },
     transform: 'plumb',
   },
   {
@@ -105,7 +105,7 @@ export const FACTS: Fact[] = [
       { publisher: 'NOAA NGS leveling report', url: 'https://www.ngs.noaa.gov/PUBS_LIB/WashingtonMallLevelingReport.pdf' },
     ],
     part: 'upper shaft',
-    view: { pos: [45, 120, 35], target: [0, 118, 0] },
+    view: { pos: [60, 125, 50], target: [0, 118, 0] },
     transform: 'cracks',
   },
   {
@@ -118,7 +118,7 @@ export const FACTS: Fact[] = [
       { publisher: 'U.S. National Archives, Prologue', url: 'https://www.archives.gov/publications/prologue/2016/spring/monument' },
     ],
     part: 'foundation',
-    view: { pos: [18, 4, 12], target: [8, 1.5, 0] },
+    view: { pos: [24, 5, 16], target: [8, 1.5, 0] },
     transform: 'marker',
   },
   {
@@ -131,7 +131,7 @@ export const FACTS: Fact[] = [
       { publisher: 'NPS FAQs', url: 'https://www.nps.gov/wamo/faqs.htm' },
     ],
     part: 'lower shaft',
-    view: { pos: [30, 50, 26], target: [0, 46, 0] },
+    view: { pos: [50, 55, 45], target: [0, 46, 0] },
     transform: 'band',
   },
   {
@@ -144,7 +144,7 @@ export const FACTS: Fact[] = [
       { publisher: 'Smithsonian NMAH', url: 'https://americanhistory.si.edu/explore/stories/washington-monument-view-museum' },
     ],
     part: 'observation deck',
-    view: { pos: [40, 152, 30], target: [0, 150, 0] },
+    view: { pos: [55, 155, 45], target: [0, 150, 0] },
     transform: 'cutaway',
   },
 ];

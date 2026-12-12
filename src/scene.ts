@@ -4,6 +4,7 @@ import { buildMonument } from './monument';
 import { buildEnvironment } from './cloth';
 import { buildFlagRing } from './flags';
 import { makeMarble } from './materials';
+import { createTransforms } from './transforms';
 import { HUMAN_H, CUBE, TOTAL_H, HILL_PEAK } from './dims';
 import type { Viewpoint, TransformKey } from './facts';
 
@@ -28,6 +29,25 @@ export function createStage(container: HTMLElement): Stage {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x9fb6c4);
+
+  // A soft sky/ground environment so PBR metal (the aluminum tip) has something to reflect.
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envCanvas = document.createElement('canvas');
+  envCanvas.width = 64;
+  envCanvas.height = 32;
+  const eg = envCanvas.getContext('2d') as CanvasRenderingContext2D;
+  const grad = eg.createLinearGradient(0, 0, 0, 32);
+  grad.addColorStop(0, '#bcd6e4');
+  grad.addColorStop(0.5, '#dfeaf2');
+  grad.addColorStop(0.55, '#9fb6c4');
+  grad.addColorStop(1, '#6f8f5a');
+  eg.fillStyle = grad;
+  eg.fillRect(0, 0, 64, 32);
+  const envTex = new THREE.CanvasTexture(envCanvas);
+  envTex.mapping = THREE.EquirectangularReflectionMapping;
+  envTex.colorSpace = THREE.SRGBColorSpace;
+  scene.environment = pmrem.fromEquirectangular(envTex).texture;
+  scene.environmentIntensity = 0.6;
 
   const camera = new THREE.PerspectiveCamera(35, 1, 0.5, 4000);
   camera.position.set(0, HILL_PEAK + 95, 320);
@@ -103,9 +123,11 @@ export function createStage(container: HTMLElement): Stage {
     flight.active = false;
   });
 
+  const transforms = createTransforms(scene, monument, renderer);
   let transform: TransformKey = 'none';
   const setTransform = (k: TransformKey): void => {
     transform = k;
+    transforms.apply(k);
   };
 
   const resize = (): void => {
@@ -129,6 +151,7 @@ export function createStage(container: HTMLElement): Stage {
       controls.target.lerpVectors(flight.fromTgt, flight.toTgt, e);
       if (flight.t >= 1) flight.active = false;
     }
+    transforms.update(dt);
     controls.update();
     renderer.render(scene, camera);
   });
