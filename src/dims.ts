@@ -14,6 +14,9 @@ export const PYR_H = 55 * FT; // 16.76 m
 export const TOTAL_H = 555.4271 * FT; // 169.29 m
 export const SHAFT_H = TOTAL_H - PYR_H; // 152.53 m
 
+// The grassy mound the monument stands on (a "bit of the hill").
+export const HILL_PEAK = 2.6;
+
 // Calibration references used in the grey-box pass.
 export const HUMAN_H = 1.8;
 export const CUBE = 0.1;

@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { buildMonument } from './monument';
-import { HUMAN_H, CUBE, TOTAL_H } from './dims';
+import { buildEnvironment } from './cloth';
+import { makeMarble } from './materials';
+import { HUMAN_H, CUBE, TOTAL_H, HILL_PEAK } from './dims';
 
-// The stage: renderer, camera, lights, ground and the calibration props (a 1.8 m human and a
-// 10 cm cube) that let us check scale against a reference photo before any beauty work.
+// The stage: renderer, camera, lights, the cloth/hill environment and the monument.
 export function createStage(container: HTMLElement): void {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -18,40 +19,35 @@ export function createStage(container: HTMLElement): void {
   scene.background = new THREE.Color(0x9fb6c4);
 
   const camera = new THREE.PerspectiveCamera(35, 1, 0.5, 4000);
-  camera.position.set(0, 95, 320);
+  camera.position.set(0, HILL_PEAK + 95, 320);
 
   const controls = new OrbitControls(camera, renderer.domElement);
-  controls.target.set(0, TOTAL_H * 0.5, 0);
+  controls.target.set(0, HILL_PEAK + TOTAL_H * 0.5, 0);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.minDistance = 5;
   controls.maxDistance = 900;
   controls.maxPolarAngle = Math.PI * 0.495;
 
-  // Ground.
-  const ground = new THREE.Mesh(
-    new THREE.CircleGeometry(900, 48),
-    new THREE.MeshStandardMaterial({ color: 0x8a9a7b, roughness: 1 }),
-  );
-  ground.rotation.x = -Math.PI / 2;
-  ground.receiveShadow = true;
-  scene.add(ground);
+  // Environment: green cloth sweep + grassy hill.
+  scene.add(buildEnvironment());
 
   // Lights: one sun plus a sky/ground fill.
   const sun = new THREE.DirectionalLight(0xfff4e0, 2.4);
   sun.position.set(140, 260, 120);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.camera.left = -120;
-  sun.shadow.camera.right = 120;
-  sun.shadow.camera.top = 220;
-  sun.shadow.camera.bottom = -40;
-  sun.shadow.camera.far = 900;
+  sun.shadow.camera.left = -140;
+  sun.shadow.camera.right = 140;
+  sun.shadow.camera.top = 240;
+  sun.shadow.camera.bottom = -60;
+  sun.shadow.camera.far = 1000;
   scene.add(sun);
-  scene.add(new THREE.HemisphereLight(0xdfeaf2, 0x8a9a7b, 0.9));
+  scene.add(new THREE.HemisphereLight(0xdfeaf2, 0x6f8f5a, 0.9));
 
-  // The monument massing.
-  const monument = buildMonument();
+  // The monument, standing on the hill plateau.
+  const monument = buildMonument(makeMarble());
+  monument.position.y = HILL_PEAK;
   monument.traverse((o) => {
     if (o instanceof THREE.Mesh) {
       o.castShadow = true;
@@ -60,12 +56,12 @@ export function createStage(container: HTMLElement): void {
   });
   scene.add(monument);
 
-  // Calibration props: a human and a 10 cm cube at the base, for scale.
+  // Calibration props on the plateau.
   const human = new THREE.Mesh(
     new THREE.CapsuleGeometry(0.22, HUMAN_H - 0.44, 4, 8),
     new THREE.MeshStandardMaterial({ color: 0x3050a0, roughness: 0.8 }),
   );
-  human.position.set(14, HUMAN_H / 2, 14);
+  human.position.set(14, HILL_PEAK + HUMAN_H / 2, 14);
   human.castShadow = true;
   scene.add(human);
 
@@ -73,7 +69,7 @@ export function createStage(container: HTMLElement): void {
     new THREE.BoxGeometry(CUBE, CUBE, CUBE),
     new THREE.MeshStandardMaterial({ color: 0xd04030, roughness: 0.6 }),
   );
-  cube.position.set(16, CUBE / 2, 14);
+  cube.position.set(16, HILL_PEAK + CUBE / 2, 14);
   scene.add(cube);
 
   const resize = (): void => {
