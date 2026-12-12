@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { buildMonument } from './monument';
 import { buildEnvironment } from './cloth';
+import { buildFlagRing } from './flags';
 import { makeMarble } from './materials';
 import { HUMAN_H, CUBE, TOTAL_H, HILL_PEAK } from './dims';
 
@@ -12,7 +13,7 @@ export function createStage(container: HTMLElement): void {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.1;
+  renderer.toneMappingExposure = 1.15;
   container.append(renderer.domElement);
 
   const scene = new THREE.Scene();
@@ -33,7 +34,7 @@ export function createStage(container: HTMLElement): void {
   scene.add(buildEnvironment());
 
   // Lights: one sun plus a sky/ground fill.
-  const sun = new THREE.DirectionalLight(0xfff4e0, 2.4);
+  const sun = new THREE.DirectionalLight(0xfff2dc, 2.6);
   sun.position.set(140, 260, 120);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -43,7 +44,8 @@ export function createStage(container: HTMLElement): void {
   sun.shadow.camera.bottom = -60;
   sun.shadow.camera.far = 1000;
   scene.add(sun);
-  scene.add(new THREE.HemisphereLight(0xdfeaf2, 0x6f8f5a, 0.9));
+  // Neutral ground bounce so the grass does not tint the white marble green.
+  scene.add(new THREE.HemisphereLight(0xdfeaf2, 0x8a8a80, 0.75));
 
   // The monument, standing on the hill plateau.
   const monument = buildMonument(makeMarble());
@@ -55,6 +57,7 @@ export function createStage(container: HTMLElement): void {
     }
   });
   scene.add(monument);
+  scene.add(buildFlagRing());
 
   // Calibration props on the plateau.
   const human = new THREE.Mesh(
@@ -93,5 +96,10 @@ export function createStage(container: HTMLElement): void {
     revision: THREE.REVISION,
     totalH: TOTAL_H,
     cam: () => camera.position.toArray(),
+    setView: (pos: [number, number, number], target: [number, number, number]): void => {
+      camera.position.set(pos[0], pos[1], pos[2]);
+      controls.target.set(target[0], target[1], target[2]);
+      controls.update();
+    },
   };
 }
