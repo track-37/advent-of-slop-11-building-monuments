@@ -145,7 +145,7 @@ export function buildUI(stage: Stage): void {
   });
 
   let index = 0;
-  function show(i: number): void {
+  function show(i: number, move = true): void {
     index = ((i % FACTS.length) + FACTS.length) % FACTS.length;
     const fact = FACTS[index] as (typeof FACTS)[number];
     count.textContent = `${index + 1} / ${FACTS.length} · ${fact.part}`;
@@ -162,8 +162,8 @@ export function buildUI(stage: Stage): void {
     }
     if (src.lastChild) src.removeChild(src.lastChild);
     dotEls.forEach((d, j) => d.classList.toggle('on', j === index));
-    stage.flyTo(fact.view);
     stage.setTransform(fact.transform);
+    if (move) stage.flyTo(fact.view);
   }
 
   prev.addEventListener('click', () => show(index - 1));
@@ -173,5 +173,6 @@ export function buildUI(stage: Stage): void {
     if (e.key === 'ArrowLeft') show(index - 1);
   });
 
-  show(0);
+  // Open on the full monument; the camera only flies once the reader moves through facts.
+  show(0, false);
 }
