@@ -99,18 +99,25 @@ export function createTransforms(scene: THREE.Scene, monument: THREE.Group, rend
   }
   root.add(ticks);
 
-  // cracks: dark fracture decals on the upper shaft.
+  // cracks: dark fracture decals lying flat on the two visible shaft faces, at the true
+  // half-width for their height so they hug the taper instead of floating off it.
   const cracks = new THREE.Group();
   const crackMat = new THREE.MeshBasicMaterial({ color: 0x2a2622 });
-  for (const [y, rot] of [[110, 0.3], [125, -0.2], [140, 0.5]] as const) {
-    const q = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 14), crackMat);
-    q.rotation.z = rot;
-    q.position.set(SHAFT_TOP / 2 + 0.6, y, 2);
-    cracks.add(q);
-    const q2 = q.clone();
-    q2.rotation.y = Math.PI / 2;
-    q2.position.set(2, y, SHAFT_TOP / 2 + 0.6);
-    cracks.add(q2);
+  const halfW = (y: number): number => (SHAFT_BASE + (SHAFT_TOP - SHAFT_BASE) * (y / SHAFT_H)) / 2;
+  for (const [y, slant] of [[110, 0.3], [125, -0.2], [140, 0.5]] as const) {
+    const wx = halfW(y) + 0.06;
+    const gx = new THREE.PlaneGeometry(0.5, 12);
+    gx.rotateZ(slant);
+    gx.rotateY(Math.PI / 2);
+    const mx = new THREE.Mesh(gx, crackMat);
+    mx.position.set(wx, y + HILL_PEAK, 1.5);
+    cracks.add(mx);
+
+    const gz = new THREE.PlaneGeometry(0.5, 12);
+    gz.rotateZ(slant);
+    const mz = new THREE.Mesh(gz, crackMat);
+    mz.position.set(1.5, y + HILL_PEAK, wx);
+    cracks.add(mz);
   }
   root.add(cracks);
 

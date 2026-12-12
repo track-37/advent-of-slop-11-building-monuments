@@ -37,7 +37,7 @@ export function buildFlagRing(radius = 30): THREE.Group {
   const poleMat = new THREE.MeshStandardMaterial({ color: 0xcfd2d6, roughness: 0.4, metalness: 0.6 });
   const poles = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05, 0.07, poleH, 6), poleMat, count);
   const flagMat = new THREE.MeshStandardMaterial({ map: flagTexture(), roughness: 0.9, side: THREE.DoubleSide });
-  const flags = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.3, 0.8), flagMat, count);
+  const flags = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.1, 0.7), flagMat, count);
 
   const dummy = new THREE.Object3D();
   const ground = hillY(radius);
@@ -51,7 +51,10 @@ export function buildFlagRing(radius = 30): THREE.Group {
     dummy.updateMatrix();
     poles.setMatrixAt(i, dummy.matrix);
 
-    dummy.position.set(x, ground + poleH - 0.5, z);
+    // Hang the flag from the pole top, extending tangentially so it reads attached, not a sign.
+    const tx = -Math.sin(a);
+    const tz = Math.cos(a);
+    dummy.position.set(x + tx * 0.62, ground + poleH - 0.45, z + tz * 0.62);
     dummy.rotation.set(0, Math.PI / 2 - a, 0);
     dummy.updateMatrix();
     flags.setMatrixAt(i, dummy.matrix);

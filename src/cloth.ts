@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { makeCloth, makeGrass } from './materials';
+import { makeGrass } from './materials';
 import { HILL_PEAK } from './dims';
 
 const smoothstep = (a: number, b: number, x: number): number => {
@@ -15,26 +15,36 @@ export function hillY(r: number): number {
   return mound - 0.4 * smoothstep(90, 120, r);
 }
 
-// A seamless studio cyclorama: floor sweeping up into a back wall, extruded across X.
-function buildSweep(material: THREE.Material): THREE.Mesh {
-  const profile: Array<[number, number]> = [];
-  for (let z = 320; z >= -120; z -= 40) profile.push([z, 0]);
-  for (let t = 0.1; t <= 1.001; t += 0.1) {
-    const a = t * Math.PI * 0.5;
-    profile.push([-120 - 90 * Math.sin(a), 90 - 90 * Math.cos(a)]);
-  }
-  for (let y = 130; y <= 460; y += 60) profile.push([-210, y]);
-
-  const W = 700;
-  const pos: number[] = [];
+// The grassy hill: a round radial mound whose centre plateau carries the monument, so its edge
+// is a clean circle against the webpage backdrop rather than a hard square.
+function buildHill(material: THREE.Material): THREE.Mesh {
+  const RINGS = 28;
+  const SEG = 72;
+  const R = 95;
+  const pos: number[] = [0, hillY(0), 0];
   const idx: number[] = [];
-  for (let i = 0; i < profile.length; i++) {
-    const [z, y] = profile[i] as [number, number];
-    pos.push(-W, y, z, W, y, z);
+  for (let i = 1; i <= RINGS; i++) {
+    const r = (i / RINGS) * R;
+    const y = hillY(r);
+    for (let j = 0; j < SEG; j++) {
+      const a = (j / SEG) * Math.PI * 2;
+      pos.push(Math.cos(a) * r, y, Math.sin(a) * r);
+    }
   }
-  for (let i = 0; i < profile.length - 1; i++) {
-    const a = i * 2;
-    idx.push(a, a + 1, a + 3, a, a + 3, a + 2);
+  // Fan for the centre ring.
+  for (let j = 0; j < SEG; j++) {
+    const a = 1 + j;
+    const b = 1 + ((j + 1) % SEG);
+    idx.push(0, b, a);
+  }
+  // Quads between consecutive rings.
+  for (let i = 0; i < RINGS - 1; i++) {
+    const base = 1 + i * SEG;
+    const next = base + SEG;
+    for (let j = 0; j < SEG; j++) {
+      const j2 = (j + 1) % SEG;
+      idx.push(base + j, next + j, next + j2, base + j, next + j2, base + j2);
+    }
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -45,26 +55,8 @@ function buildSweep(material: THREE.Material): THREE.Mesh {
   return mesh;
 }
 
-// The grassy hill: a displaced plane whose centre plateau carries the monument.
-function buildHill(material: THREE.Material): THREE.Mesh {
-  const geo = new THREE.PlaneGeometry(240, 240, 80, 80);
-  geo.rotateX(-Math.PI / 2);
-  const p = geo.attributes.position as THREE.BufferAttribute;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i);
-    const z = p.getZ(i);
-    p.setY(i, hillY(Math.hypot(x, z)));
-  }
-  p.needsUpdate = true;
-  geo.computeVertexNormals();
-  const mesh = new THREE.Mesh(geo, material);
-  mesh.receiveShadow = true;
-  return mesh;
-}
-
 export function buildEnvironment(): THREE.Group {
   const group = new THREE.Group();
-  group.add(buildSweep(makeCloth()));
   group.add(buildHill(makeGrass()));
   return group;
 }

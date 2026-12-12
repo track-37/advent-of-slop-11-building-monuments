@@ -5,7 +5,7 @@ import { buildEnvironment } from './cloth';
 import { buildFlagRing } from './flags';
 import { makeMarble } from './materials';
 import { createTransforms } from './transforms';
-import { HUMAN_H, CUBE, TOTAL_H, HILL_PEAK } from './dims';
+import { TOTAL_H, HILL_PEAK } from './dims';
 import type { Viewpoint, TransformKey } from './facts';
 
 export type Stage = {
@@ -19,7 +19,8 @@ const ease = (t: number): number => t * t * t * (t * (t * 6 - 15) + 10);
 // The stage: renderer, camera, lights, the cloth/hill environment and the monument, plus a
 // cinematic camera-flight system the facts pane drives.
 export function createStage(container: HTMLElement): Stage {
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setClearColor(0x000000, 0);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -28,7 +29,8 @@ export function createStage(container: HTMLElement): Stage {
   container.append(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x9fb6c4);
+  // Transparent: the fine green cloth + vignette is the webpage backdrop (CSS), not geometry.
+  scene.background = null;
 
   // A soft sky/ground environment so PBR metal (the aluminum tip) has something to reflect.
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -84,21 +86,6 @@ export function createStage(container: HTMLElement): Stage {
     }
   });
   scene.add(monument);
-
-  const human = new THREE.Mesh(
-    new THREE.CapsuleGeometry(0.22, HUMAN_H - 0.44, 4, 8),
-    new THREE.MeshStandardMaterial({ color: 0x3050a0, roughness: 0.8 }),
-  );
-  human.position.set(14, HILL_PEAK + HUMAN_H / 2, 14);
-  human.castShadow = true;
-  scene.add(human);
-
-  const cube = new THREE.Mesh(
-    new THREE.BoxGeometry(CUBE, CUBE, CUBE),
-    new THREE.MeshStandardMaterial({ color: 0xd04030, roughness: 0.6 }),
-  );
-  cube.position.set(16, HILL_PEAK + CUBE / 2, 14);
-  scene.add(cube);
 
   // Cinematic flights: eased lerp of camera position and orbit target; any user input cancels.
   const clock = new THREE.Clock();

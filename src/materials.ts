@@ -26,6 +26,7 @@ export function makeMarble(): THREE.MeshStandardMaterial {
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uCourse = { value: 0.6096 };
     shader.uniforms.uBand = { value: 45.72 };
+    shader.uniforms.uBelt = { value: 56.5 };
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
@@ -36,6 +37,7 @@ export function makeMarble(): THREE.MeshStandardMaterial {
          varying vec3 vWPos;
          uniform float uCourse;
          uniform float uBand;
+         uniform float uBelt;
          ${NOISE_GLSL}`,
       )
       .replace(
@@ -51,15 +53,19 @@ export function makeMarble(): THREE.MeshStandardMaterial {
            float joint = 1.0 - smoothstep(0.0, 0.05, edge);
            // Per-block tint jitter (a block is ~2 ft tall, a few ft wide).
            float h = hash21(vec2(ci, floor((vWPos.x + vWPos.z) * 0.25)));
-           vec3 col = diffuseColor.rgb * (0.94 + 0.06 * h);
-           // The 150 ft band: Casey's upper marble reads a touch cooler/whiter than Mills'.
+           vec3 col = diffuseColor.rgb * (0.93 + 0.08 * h);
+           // The 150 ft band: Mills' lower marble reads warmer/greyer, Casey's upper whiter.
            float above = smoothstep(uBand - 0.8, uBand + 0.8, y);
-           col *= mix(vec3(0.97, 0.95, 0.90), vec3(1.02, 1.02, 1.04), above);
+           col *= mix(vec3(0.90, 0.87, 0.80), vec3(1.04, 1.05, 1.07), above);
            // A thin third-marble line exactly at the band.
-           col *= 1.0 - 0.25 * (1.0 - smoothstep(0.0, 0.4, abs(y - uBand)));
-           // Faint veins and vertical weathering streaks.
-           col *= 0.96 + 0.07 * fbm(vWPos.xz * 0.5 + vec2(0.0, y * 0.15));
-           col *= 0.95 + 0.08 * fbm(vec2(vWPos.x * 1.4 + vWPos.z * 1.4, y * 0.10));
+           col *= 1.0 - 0.22 * (1.0 - smoothstep(0.0, 0.4, abs(y - uBand)));
+           // The brown-streaked Massachusetts belt one-third of the way up.
+           float belt = 1.0 - smoothstep(1.2, 2.6, abs(y - uBelt));
+           col = mix(col, col * vec3(0.82, 0.72, 0.60), belt * 0.8);
+           // Veins, mottling and vertical weathering streaks.
+           col *= 0.94 + 0.10 * fbm(vWPos.xz * 0.5 + vec2(0.0, y * 0.15));
+           col *= 0.93 + 0.10 * fbm(vec2(vWPos.x * 1.4 + vWPos.z * 1.4, y * 0.10));
+           col *= 0.95 + 0.08 * fbm(vec2((vWPos.x + vWPos.z) * 2.2, y * 0.06));
            // Bed joints darken.
            col *= 1.0 - 0.22 * joint;
            diffuseColor.rgb = col;
