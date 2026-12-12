@@ -1,4 +1,11 @@
-// The page starts here. This line only shows that it is published.
+import { createStage } from './scene';
+
+// The page starts here: a full-viewport stage for the monument.
 const app = document.querySelector<HTMLElement>('#app');
 if (app === null) throw new Error('Missing #app in index.html');
-app.textContent = 'Nothing here yet.';
+
+const stage = document.createElement('div');
+stage.id = 'stage';
+app.append(stage);
+
+createStage(stage);
